@@ -51,8 +51,14 @@ def load_patterns():
 
 @st.cache_data
 def load_examples():
-    with np.load(DATA / "demo_wafers.npz", allow_pickle=False) as demo:
-        return demo["ids"], demo["maps"], demo["labels"]
+    demo_path = DATA / "demo_wafers.npz"
+    if demo_path.is_file():
+        with np.load(demo_path, allow_pickle=False) as demo:
+            return demo["ids"], demo["maps"], demo["labels"]
+    with np.load(DATA / "wafer_split_v1.npz", allow_pickle=False) as split:
+        indices = split["val_idx"].ravel()
+    with np.load(DATA / "MixedWM38.npz", allow_pickle=False) as data:
+        return indices, data["arr_0"][indices].astype(np.uint8), data["arr_1"][indices].astype(bool)
 
 
 @st.cache_resource
@@ -79,7 +85,6 @@ def wafer_detail(name, wafer, prediction, label=None):
     failed = int(np.count_nonzero(wafer == 2))
     rate = f" · {failed / tested:.1%}" if tested else ""
     st.markdown(f"**Electrical test result**  \n{failed:,} of {tested:,} tested chips failed{rate}")
-    st.markdown(f"**Model prediction**  \n{describe(prediction)}")
     if label is not None:
         with st.expander("Recorded sample label"):
             st.write(describe(label))
@@ -228,12 +233,14 @@ def main():
             wafer = maps[pos].reshape(52, 52)
             angle = st.selectbox("Viewing angle", [0, 90, 180, 270],
                                  format_func=lambda a: "Original orientation" if a == 0 else f"{a}° counterclockwise")
+            rotated = np.ascontiguousarray(np.rot90(wafer, angle // 90))
+            flags = predict_flags(method, rotated[None, ..., None], load_patterns())
+            st.markdown("**Model prediction**")
+            st.write(describe(flags))
             sample_file = io.BytesIO()
             Image.fromarray(COLORS[wafer]).save(sample_file, format="PNG")
             st.download_button("Download original wafer PNG", sample_file.getvalue(), f"wafer_{ids[pos]}.png", "image/png")
         with right:
-            rotated = np.ascontiguousarray(np.rot90(wafer, angle // 90))
-            flags = predict_flags(method, rotated[None, ..., None], load_patterns())
             wafer_detail(f"Wafer {ids[pos]}", rotated, flags, labels[pos])
             for name, detail, selected in zip(DEFECTS, DESCRIPTIONS, flags):
                 if selected:
