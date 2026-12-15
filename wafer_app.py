@@ -51,10 +51,8 @@ def load_patterns():
 
 @st.cache_data
 def load_examples():
-    with np.load(DATA / "wafer_split_v1.npz", allow_pickle=False) as split:
-        indices = split["val_idx"].ravel()
-    with np.load(DATA / "MixedWM38.npz", allow_pickle=False) as data:
-        return indices, data["arr_0"][indices].astype(np.uint8), data["arr_1"][indices].astype(bool)
+    with np.load(DATA / "demo_wafers.npz", allow_pickle=False) as demo:
+        return demo["ids"], demo["maps"], demo["labels"]
 
 
 @st.cache_resource
