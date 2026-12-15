@@ -1,0 +1,16 @@
+# Local Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local settings and secrets
+.vscode/
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Raw dataset and submission archives
+data/MixedWM38.npz
+*.zip

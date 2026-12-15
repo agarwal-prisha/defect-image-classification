@@ -1,0 +1,7 @@
+group,wafers,run3_correct,run4_correct,run3_accuracy_pct,run4_accuracy_pct,run4_minus_run3_pp
+All wafers,5534,4965,4833,89.7181,87.3329,-2.3853
+0 defect types,150,150,150,100.0,100.0,0.0
+1 defect types,1034,977,968,94.4874,93.617,-0.8704
+2 defect types,1950,1759,1668,90.2051,85.5385,-4.6667
+3 defect types,1800,1579,1532,87.7222,85.1111,-2.6111
+4 defect types,600,500,515,83.3333,85.8333,2.5

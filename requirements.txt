@@ -1,0 +1,6 @@
+# Python 3.12. Install on the machine that will run the project.
+tensorflow==2.22.0
+numpy==2.5.5
+scikit-learn==1.10.0
+matplotlib==3.11.2
+streamlit>=1.32,<2
